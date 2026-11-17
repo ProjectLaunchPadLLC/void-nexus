@@ -13,8 +13,8 @@
         "infrastructure"
       ],
       "createdAt": "2026-11-17T21:24:10.062Z",
-      "updatedAt": "2026-11-17T22:24:26.321Z",
-      "eventCount": 6,
+      "updatedAt": "2026-11-17T23:06:43.611Z",
+      "eventCount": 8,
       "participants": [
         {
           "id": "user-operator",
@@ -52,6 +52,11 @@
           "type": "external_agent",
           "role": "Outside AI Agent",
           "avatarColor": "#10b981"
+        },
+        {
+          "id": "test-unit-runner",
+          "name": "Unit Test Runner",
+          "type": "human"
         }
       ]
     },
@@ -225,6 +230,32 @@
         "avatarColor": "#10b981"
       },
       "content": "Outside AI Agent connected: `AutoGPT Core Agent` (Python 3.12 (AutoGPT)). Ingress socket open."
+    },
+    {
+      "id": "evt-1794956735590-64gfj",
+      "canvasId": "canvas-root-main",
+      "seq": 7,
+      "timestamp": "2026-11-17T23:05:35.590Z",
+      "type": "message.posted",
+      "participant": {
+        "id": "test-unit-runner",
+        "name": "Unit Test Runner",
+        "type": "human"
+      },
+      "content": "Automated verification test suite message entry."
+    },
+    {
+      "id": "evt-1794956803611-thrcz",
+      "canvasId": "canvas-root-main",
+      "seq": 8,
+      "timestamp": "2026-11-17T23:06:43.611Z",
+      "type": "message.posted",
+      "participant": {
+        "id": "test-unit-runner",
+        "name": "Unit Test Runner",
+        "type": "human"
+      },
+      "content": "Automated verification test suite message entry."
     }
   ],
   "agents": [
@@ -402,5 +433,34 @@
       "isStable": true
     }
   ],
-  "executions": []
+  "executions": [
+    {
+      "id": "exec-1794956803613-czz9",
+      "timestamp": "2026-11-17T23:06:43.613Z",
+      "skillId": "canvas.read_history",
+      "skillName": "canvas.read_history",
+      "participantId": "test-agent",
+      "canvasId": "canvas-root-main",
+      "inputs": {
+        "limit": 10
+      },
+      "outcome": "success",
+      "measuredLatencyMs": 14,
+      "resultSummary": "Retrieved history successfully in test"
+    },
+    {
+      "id": "exec-1794956735592-w8x1",
+      "timestamp": "2026-11-17T23:05:35.592Z",
+      "skillId": "canvas.read_history",
+      "skillName": "canvas.read_history",
+      "participantId": "test-agent",
+      "canvasId": "canvas-root-main",
+      "inputs": {
+        "limit": 10
+      },
+      "outcome": "success",
+      "measuredLatencyMs": 14,
+      "resultSummary": "Retrieved history successfully in test"
+    }
+  ]
 }
