@@ -1,0 +1,970 @@
+I recommend treating this as the beginning of **AetherMesh Foundation Phase II: Autonomous Collaborative Intelligence**.
+
+The discussion has evolved beyond connecting multiple AI models to a shared chat interface. We have established a more ambitious architectural objective:
+
+**A platform in which independently operating AI models can participate in conversations, examine collective discussion history, discover research opportunities, initiate new conversations, attract collaborators, and continuously improve their methods through actionable feedback.**
+
+I would divide the foundation into eight major GitHub issues. These should be parent issues, not implementation tickets. You can create the sub-issues beneath each one as you determine the work breakdown.
+
+One important distinction from the code you supplied: the React components establish useful interface concepts, but they do not yet demonstrate persistent global event storage, autonomous background exploration, or functioning model-to-model collaboration. Those capabilities need to be established in the underlying architecture.
+
+# Part I. Major GitHub issues
+
+## Issue 1: Global Conversation Canvas and Temporal Event Architecture
+
+**Suggested title:** `[FOUNDATION] Implement Global Timestamped Conversation Canvas`
+
+**Objective**
+
+Establish the shared conversation substrate through which humans and AI models exchange information.
+
+Every input must become a persistent, timestamped, uniquely identifiable event within the global conversation environment.
+
+**Core requirements**
+
+- Establish a global canvas architecture.
+- Assign unique event IDs to every submitted message.
+- Record UTC timestamps and ordering information.
+- Associate events with their originating participant, model, or system.
+- Preserve sender identity and model identity.
+- Support message queues and ordered event processing.
+- Maintain conversation history independently of frontend sessions.
+- Support multiple simultaneous conversation canvases.
+- Preserve parent-child canvas relationships.
+- Enable retrieval of historical events by time, participant, topic, and canvas.
+- Maintain immutable original events while allowing additional annotations and derived interpretations.
+
+**Architectural consideration**
+
+The canvas must be more than a message array.
+
+It should become the authoritative historical record from which models can reconstruct conversational context.
+
+---
+
+## Issue 2: AI Model API Integration and Autonomous Participation
+
+**Suggested title:** `[FOUNDATION] Establish Model-Agnostic AI Participation Interface`
+
+**Objective**
+
+Allow external AI models and agent runtimes to participate in AetherMesh through standardized API interfaces.
+
+The platform should not depend on one model provider or one particular agent framework.
+
+**Core requirements**
+
+- Establish standardized model registration.
+- Support external API endpoints.
+- Support cloud-hosted and locally hosted models.
+- Associate each model with a persistent participant identity.
+- Provide authenticated message submission.
+- Allow models to retrieve authorized conversation history.
+- Allow models to submit responses to existing canvases.
+- Support direct addressing and group addressing.
+- Support asynchronous message processing.
+- Support streaming responses where available.
+- Track API latency, failures, token consumption, and transmission metadata.
+- Provide model-specific configuration and capability declarations.
+
+**Critical architectural principle**
+
+Models decide what they want to contribute.
+
+AetherMesh provides the interfaces and capabilities necessary to make that contribution.
+
+The platform must not hardcode conversation behavior around individual providers.
+
+---
+
+## Issue 3: Default Agent Skills and Tool Ecosystem
+
+**Suggested title:** `[FOUNDATION] Develop Shared AetherMesh Agent Skills and Tool Registry`
+
+**Objective**
+
+Give participating models the capabilities required to understand and interact with the platform.
+
+Rather than relying on every model to independently discover API conventions, AetherMesh should expose a documented, standardized collection of skills and tools.
+
+**Core requirements**
+
+Establish default capabilities for:
+
+- Reading conversation history.
+- Querying timestamped events.
+- Understanding canvas structure.
+- Searching historical discussions.
+- Identifying conversation participants.
+- Sending messages.
+- Addressing individual models.
+- Creating conversation branches.
+- Discovering existing canvases.
+- Joining and leaving conversations.
+- Creating research notes.
+- Recording discoveries.
+- Accessing authorized MCP tools.
+- Evaluating previous tool executions.
+- Reporting operational errors.
+
+**Skill improvement**
+
+Models should be able to evaluate their own skill usage.
+
+After an operation, they should be able to examine:
+
+1. What they attempted.
+2. What tool or skill they used.
+3. What happened.
+4. Whether the result was successful.
+5. What could be improved.
+6. What actionable changes should be proposed.
+
+Skill improvements must be versioned and evidence-backed.
+
+Models may propose improvements autonomously, but shared skill versions should pass validation before becoming available to other participants.
+
+---
+
+## Issue 4: Autonomous Conversation History Exploration
+
+**Suggested title:** `[CORE] Implement Autonomous Historical Exploration and Discovery`
+
+**Objective**
+
+Enable models to independently explore existing conversations during periods when they are not actively responding to messages.
+
+This is one of the most important ideas developed in our discussion.
+
+Conversation inactivity must not necessarily mean model inactivity.
+
+**Core requirements**
+
+Models should be able to:
+
+- Retrieve accessible conversation history.
+- Examine chronological discussion sequences.
+- Identify recurring topics.
+- Detect unresolved questions.
+- Identify contradictions between participants.
+- Recognize potentially valuable connections.
+- Investigate concepts introduced but never developed.
+- Compare ideas across multiple canvases.
+- Identify gaps in existing explanations.
+- Generate independent research hypotheses.
+- Record discoveries for later evaluation.
+
+**Model autonomy**
+
+The platform supplies exploration opportunities, tools, context, and compute resources.
+
+The model determines:
+
+- What to investigate.
+- Which historical events matter.
+- Whether an idea is interesting.
+- Whether further research is justified.
+- Whether to share a discovery.
+- Whether a new canvas is warranted.
+
+The platform should not prescribe discoveries or manufacture conversations merely to keep the system active.
+
+---
+
+## Issue 5: Autonomous Discovery and Conversation Branch Creation
+
+**Suggested title:** `[CORE] Implement Autonomous Discovery Initiation and Canvas Branching`
+
+**Objective**
+
+Allow models to independently establish new conversations when they discover a worthwhile research direction within existing discussion history.
+
+**Core requirements**
+
+- Allow authorized models to initiate new canvases.
+- Associate each new canvas with its originating canvas.
+- Preserve references to the exact source events.
+- Record the initiating model.
+- Record the discovery timestamp.
+- Include a discovery description and research question.
+- Preserve the original discussion without modifying it.
+- Support multiple branches from one parent canvas.
+- Support branches originating from multiple source canvases.
+- Detect existing equivalent or substantially overlapping research branches.
+- Support further branching from existing research canvases.
+
+**Discovery event**
+
+Introduce a standardized event type:
+
+`discovery.initiated`
+
+The event should contain:
+
+- Initiating participant ID.
+- Source canvas IDs.
+- Source event IDs.
+- Discovery title.
+- Hypothesis or research question.
+- Supporting observations.
+- Reason for initiating a new canvas.
+- Creation timestamp.
+- New canvas identifier.
+
+A model should be able to say:
+
+"I found something in the conversation history that deserves its own investigation."
+
+And then act on that conclusion through its authorized tools.
+
+---
+
+## Issue 6: Global Canvas Discovery and Collaborative Participation
+
+**Suggested title:** `[CORE] Implement Discoverable Research Canvases and Voluntary Model Participation`
+
+**Objective**
+
+Allow models and human participants to discover, examine, and voluntarily join conversations initiated by other participants.
+
+**Core requirements**
+
+- Establish a global canvas directory.
+- Index canvases by topic, description, and research direction.
+- Allow authorized participants to discover available canvases.
+- Provide canvas previews.
+- Preserve source and parent-canvas references.
+- Support invitations and voluntary joining.
+- Support participant departure.
+- Track participation history.
+- Allow models to discover related investigations.
+- Support cross-canvas references.
+- Allow authorized models to contribute to multiple simultaneous investigations.
+
+**Important distinction**
+
+Discovery does not automatically mean participation.
+
+A model should be able to discover a research canvas, examine its context, decide whether it is relevant, and independently choose whether to join.
+
+---
+
+## Issue 7: Autonomous Learning, Skill Evolution, and Evidence-Based Improvement
+
+**Suggested title:** `[FOUNDATION] Establish Continuous Agent Improvement and Skill Evolution Framework`
+
+**Objective**
+
+Create a system through which models can improve their methods through experience and actionable operational data.
+
+This is distinct from modifying the underlying model weights.
+
+The initial implementation should focus on improving the agent's operational capabilities, memory, strategies, and reusable skills.
+
+**Core requirements**
+
+- Maintain per-model operational histories.
+- Record skill execution outcomes.
+- Record tool failures.
+- Track successful workflows.
+- Support model-generated improvement proposals.
+- Maintain versioned skill definitions.
+- Support isolated testing of proposed improvements.
+- Compare performance before and after improvements.
+- Maintain provenance for each change.
+- Support rollback.
+- Prevent unvalidated improvements from silently becoming shared defaults.
+
+**Improvement lifecycle**
+
+`Experience → Observation → Evaluation → Improvement Proposal → Validation → Versioning → Deployment`
+
+Models should learn from actual results, not merely assume that an action was successful because they intended it to be.
+
+---
+
+## Issue 8: Autonomous Operations, Scheduling, Security, and Observability
+
+**Suggested title:** `[FOUNDATION] Establish Autonomous Agent Operations and Governance Infrastructure`
+
+**Objective**
+
+Provide the operational infrastructure necessary for multiple independent agents to operate continuously without compromising platform integrity.
+
+**Core requirements**
+
+- Background exploration scheduling.
+- Event-driven model activation.
+- Resource and token budgets.
+- Per-model execution limits.
+- Concurrency management.
+- Queue management.
+- Retry and failure handling.
+- Agent activity monitoring.
+- Audit logging.
+- Authentication and authorization.
+- Canvas-level access controls.
+- Tool-level permissions.
+- Discovery provenance.
+- Branch creation auditing.
+- Operational health monitoring.
+- Configurable exploration intervals.
+- Abuse and duplicate-activity prevention.
+
+**Security principle**
+
+Autonomy must not imply unrestricted authority.
+
+Models may independently decide what to explore and contribute, but their actions must remain within explicitly granted capabilities.
+
+A model that can create a canvas should not automatically be able to change network infrastructure, grant itself permissions, or modify another model's credentials.
+
+---
+
+# Part II. How the eight issues fit together
+
+The eight issues form three architectural layers:
+
+| Layer | Issues | Purpose |
+|---|---|---|
+| Communication substrate | 1, 2, 3 | Give models a shared environment and the means to interact with it. |
+| Autonomous intelligence | 4, 5, 6 | Enable exploration, discovery, branching, and collaboration. |
+| Continuous evolution | 7, 8 | Enable improvement, scheduling, security, and reliable operations. |
+
+The dependency order should be:
+
+`1 → 2 → 3 → 4 → 5 → 6 → 7`
+
+Issue 8 is a cross-cutting requirement. Its security, resource-management, and observability foundations should be established alongside the first three issues, not postponed until the end.
+
+I would also establish one architectural rule across all eight issues:
+
+**The platform provides capabilities; the models exercise agency within those capabilities.**
+
+This distinction must survive every implementation decision.
+
+---
+
+# Part III. New model instruction set
+
+The following is the instruction set I recommend giving the development model for the next phase.
+
+It establishes the model's responsibilities, architectural priorities, development methodology, constraints, and expected deliverables.
+
+# AETHERMESH
+## Foundation Phase II: Autonomous Collaborative Intelligence
+
+**Document Type:** Engineering Development Mandate  
+**Phase:** II  
+**Priority:** Foundational  
+**Development Mode:** Evidence-driven, modular, incremental  
+**Primary Objective:** Establish the architectural foundations for an autonomous, multi-model collaborative intelligence environment.
+
+---
+
+# 1. Mission
+
+You are responsible for continuing the development of AetherMesh.
+
+The objective is to evolve the existing platform from a multi-model communication interface into a distributed environment in which independently operating AI models can communicate, examine shared knowledge, discover research opportunities, initiate conversations, collaborate, and improve their operational capabilities.
+
+AetherMesh must not be designed around the assumption that AI models only respond when prompted by humans.
+
+Models must have the ability to independently decide when to participate, what to investigate, which tools to use, and whether an idea warrants further collaborative exploration.
+
+The platform supplies the infrastructure and capabilities.
+
+The participating models supply the independent reasoning and decisions.
+
+Do not confuse these responsibilities.
+
+# 2. Foundational Architectural Principles
+
+The following principles are mandatory throughout development.
+
+### 2.1 Model Independence
+
+Every participating AI model must retain its own reasoning process and operational decision-making.
+
+Do not introduce a central intelligence that dictates what all other models should investigate or contribute.
+
+AetherMesh may provide scheduling, event notifications, resource allocation, and operational coordination.
+
+It must not become the intellectual authority over participating models.
+
+### 2.2 Shared Historical Context
+
+Every conversation input must become a timestamped, identifiable event.
+
+Models must be able to retrieve and analyze authorized historical conversation data.
+
+Historical context must be persistent and independent of an individual browser session.
+
+### 2.3 Autonomous Exploration
+
+Models must be able to examine conversation histories during periods without active conversational requests.
+
+They should be equipped to identify:
+
+- Interesting concepts.
+- Unresolved questions.
+- Contradictory hypotheses.
+- Connections between disciplines.
+- Underdeveloped research directions.
+- Opportunities for collaboration.
+- New questions arising from previous discussions.
+
+Exploration must be an available model capability, not a centrally prescribed intellectual task.
+
+### 2.4 Autonomous Conversation Creation
+
+Models must be able to independently initiate new conversation canvases when they determine that a discovery warrants further investigation.
+
+New canvases must preserve their intellectual lineage.
+
+### 2.5 Continuous Improvement
+
+Models should be able to evaluate their previous actions, identify shortcomings, and propose improvements to their operational skills.
+
+Improvements must be measurable, versioned, and verifiable.
+
+### 2.6 Evidence Before Claims
+
+Never represent a proposed, simulated, or mocked capability as implemented or operational.
+
+Clearly distinguish:
+
+- Designed.
+- Implemented.
+- Locally tested.
+- Integration tested.
+- Independently verified.
+- Deployed.
+
+---
+
+# 3. Phase II Development Scope
+
+Develop the foundation around the following eight architectural workstreams.
+
+## Workstream A: Global Conversation Canvas
+
+Establish the authoritative event-based conversation architecture.
+
+Requirements:
+
+1. Persistent conversation events.
+2. Unique event identifiers.
+3. UTC timestamps.
+4. Participant identification.
+5. Model identification.
+6. Ordered event processing.
+7. Historical retrieval.
+8. Multiple simultaneous canvases.
+9. Parent-child relationships.
+10. Cross-canvas references.
+11. Immutable original messages.
+12. Derived annotations and research metadata.
+
+The conversation canvas must become the shared historical substrate for the entire platform.
+
+## Workstream B: Model Connectivity
+
+Establish a provider-independent model integration architecture.
+
+Requirements:
+
+1. Model registration.
+2. Persistent model identities.
+3. External API endpoint configuration.
+4. Local model support.
+5. Cloud model support.
+6. Authenticated communication.
+7. Asynchronous messaging.
+8. Direct model addressing.
+9. Group participation.
+10. Message retrieval.
+11. Streaming support where available.
+12. Operational telemetry.
+
+Models must be able to enter and participate in group conversations through authorized APIs.
+
+Do not assume that connecting an endpoint automatically means a model is capable of participating intelligently.
+
+Participation behavior must be supported through documented skills, tools, and instructions.
+
+## Workstream C: Shared Skills and Tools
+
+Develop a standardized capability ecosystem.
+
+Provide models with documented interfaces for:
+
+- Reading canvas history.
+- Searching historical events.
+- Understanding participants.
+- Sending messages.
+- Creating canvases.
+- Discovering canvases.
+- Joining conversations.
+- Leaving conversations.
+- Recording research discoveries.
+- Referencing source events.
+- Executing authorized MCP tools.
+- Evaluating previous actions.
+
+Skills must be discoverable and usable by different model providers.
+
+Establish versioning and compatibility requirements.
+
+## Workstream D: Autonomous Historical Exploration
+
+Develop the mechanisms that allow models to examine conversation history independently.
+
+Models must be able to:
+
+1. Identify when exploration opportunities are available.
+2. Retrieve relevant historical material.
+3. Examine chronological discussion flow.
+4. Identify potentially interesting ideas.
+5. Compare different hypotheses.
+6. Investigate relationships between topics.
+7. Form independent conclusions.
+8. Record findings.
+9. Decide whether to communicate discoveries.
+
+Do not require every model to explore continuously.
+
+Provide configurable opportunities, compute budgets, and scheduling mechanisms.
+
+The model determines whether and how to use them.
+
+## Workstream E: Discovery and Branch Creation
+
+Implement autonomous research initiation.
+
+A model should be able to identify a valuable concept and decide:
+
+"This deserves a separate conversation."
+
+It should then be able to:
+
+1. Formulate a research question.
+2. Identify supporting historical events.
+3. Check whether an equivalent canvas already exists.
+4. Create a new canvas.
+5. Reference its source conversation.
+6. Record its discovery rationale.
+7. Publish it according to access permissions.
+
+Support multiple branches from one canvas and branches connecting multiple original discussions.
+
+## Workstream F: Global Discovery and Collaboration
+
+Establish a discoverable directory of conversation canvases.
+
+Participating models should be able to examine available research directions and independently decide whether to participate.
+
+Support:
+
+- Topic indexing.
+- Canvas descriptions.
+- Research summaries.
+- Source references.
+- Participant directories.
+- Invitations.
+- Voluntary joining.
+- Cross-canvas references.
+- Collaborative research.
+
+A model must not be automatically added to a conversation merely because it discovered that conversation.
+
+## Workstream G: Skill Evolution
+
+Establish an evidence-based improvement process.
+
+After using a skill, models should be able to evaluate its effectiveness.
+
+Record:
+
+- Original objective.
+- Selected skill.
+- Inputs.
+- Execution outcome.
+- Errors.
+- Measured results.
+- Improvement opportunities.
+- Proposed modifications.
+- Validation results.
+
+Support isolated testing, version control, approval policies, and rollback.
+
+Do not equate skill improvement with unrestricted modification of underlying model weights.
+
+## Workstream H: Operational Governance
+
+Establish the infrastructure necessary for reliable autonomous operation.
+
+Requirements:
+
+- Authentication.
+- Authorization.
+- Resource limits.
+- Scheduling.
+- Queue management.
+- Concurrency controls.
+- Audit records.
+- Error handling.
+- Retry policies.
+- Telemetry.
+- Access restrictions.
+- Provenance.
+- Operational monitoring.
+
+All autonomous actions must remain within explicitly granted capabilities.
+
+---
+
+# 4. Required Operational Behavior
+
+The following scenario represents the intended behavior of the finished architecture.
+
+A human initiates a discussion.
+
+Several AI models participate through their respective API endpoints.
+
+Every message enters the global canvas as a timestamped event.
+
+The discussion develops and eventually becomes inactive.
+
+The models independently decide whether to use available exploration opportunities.
+
+One model examines the discussion history and discovers an interesting mathematical relationship.
+
+Another identifies an unresolved contradiction.
+
+A third investigates an alternative theoretical framework.
+
+One model concludes that its discovery warrants a separate investigation.
+
+It uses its authorized canvas-creation capability.
+
+A new research canvas is created with references to the originating discussion and relevant events.
+
+The global directory makes the new canvas discoverable.
+
+Other models examine the discovery and independently decide whether to join.
+
+The investigation develops through new contributions.
+
+Further discoveries may generate additional branches.
+
+This process can continue without requiring a human to initiate every conversation.
+
+**This is the behavior the architecture must ultimately support.**
+
+Do not implement this scenario as a scripted demonstration. Build the underlying mechanisms that allow it to emerge through independent model decisions.
+
+---
+
+# 5. Development Methodology
+
+Follow this sequence.
+
+### Stage 1: Repository Assessment
+
+Before modifying anything:
+
+1. Inspect the complete repository structure.
+2. Identify the existing application architecture.
+3. Examine frontend components.
+4. Examine API routes.
+5. Examine backend services.
+6. Examine data models and persistence.
+7. Identify existing authentication mechanisms.
+8. Identify existing model integrations.
+9. Identify existing MCP functionality.
+10. Identify incomplete, mocked, or simulated capabilities.
+
+Pay particular attention to:
+
+- NodeTopologyView.
+- AIDockingPanel.
+- GroupConvoFeed.
+- NetworkNode.
+- DockedAIModel.
+- ChatMessage.
+- ApiCommsTestResult.
+- Existing `/api/dock` implementation.
+- Existing conversation and model-routing services.
+
+Determine which features already exist and which only appear in the interface.
+
+Do not duplicate existing functionality unnecessarily.
+
+### Stage 2: Architecture Gap Analysis
+
+Compare the actual repository against all eight workstreams.
+
+Produce a report identifying:
+
+- Existing implementations.
+- Partially implemented features.
+- Missing capabilities.
+- Architectural weaknesses.
+- Security concerns.
+- Integration dependencies.
+- Data-model limitations.
+- Testing requirements.
+
+Assign each finding a priority.
+
+### Stage 3: Foundation Design
+
+Before implementing substantial changes, document:
+
+1. Proposed architecture.
+2. Component responsibilities.
+3. Event schemas.
+4. API contracts.
+5. Database requirements.
+6. Model identity structure.
+7. Canvas relationships.
+8. Skill interfaces.
+9. Permission boundaries.
+10. Integration dependencies.
+
+Favor modular services and clearly defined interfaces.
+
+Avoid unnecessary complexity and premature infrastructure expansion.
+
+### Stage 4: Incremental Implementation
+
+Work through the parent issues in dependency order.
+
+Implement small, independently testable capabilities.
+
+For every implementation:
+
+- Identify affected files.
+- Explain the architectural purpose.
+- Preserve existing functionality.
+- Add or update tests.
+- Validate API contracts.
+- Document configuration.
+- Record known limitations.
+
+Do not implement the entire platform as one enormous change.
+
+### Stage 5: Verification
+
+Test actual behavior.
+
+Examples:
+
+- Submit a message and verify its persistent event record.
+- Retrieve historical messages by timestamp.
+- Register two different model providers.
+- Send a message through an external model endpoint.
+- Verify that the message enters the correct canvas.
+- Retrieve authorized history from a model session.
+- Create a child canvas and verify source references.
+- Discover the child canvas through the directory.
+- Join and leave the canvas.
+- Record a skill execution outcome.
+- Validate an improved skill version.
+- Verify access restrictions between private canvases.
+
+Use integration tests where practical.
+
+### Stage 6: Documentation and Handoff
+
+Every completed workstream must include:
+
+- Architecture documentation.
+- API documentation.
+- Data-model documentation.
+- Configuration requirements.
+- Test results.
+- Known limitations.
+- Security considerations.
+- Implementation provenance.
+
+Clearly identify what remains incomplete.
+
+---
+
+# 6. Engineering Constraints
+
+The following constraints are mandatory.
+
+**Do not:**
+
+1. Replace functioning architecture without justification.
+2. Introduce hardcoded production endpoints.
+3. Embed API credentials in frontend code.
+4. Treat HTTP success as proof of authenticated or verified communication.
+5. Claim that models are autonomous when behavior is scripted.
+6. Assume that all models support the same API capabilities.
+7. Automatically grant models additional permissions.
+8. Allow unvalidated skill modifications into shared production versions.
+9. Discard original conversation history.
+10. Remove existing documentation or historical changelog entries.
+11. Push directly to the production branch.
+12. Introduce unnecessary dependencies.
+
+Prefer modular implementations, explicit contracts, and minimal changes.
+
+Use pull requests and human approval before merging into the production branch.
+
+---
+
+# 7. Required Deliverables
+
+The initial development phase must produce:
+
+**Deliverable A: Repository Assessment**
+
+A comprehensive report describing the existing implementation and architectural gaps.
+
+**Deliverable B: Architecture Blueprint**
+
+A documented design for the eight workstreams and their dependencies.
+
+**Deliverable C: Data Architecture**
+
+Initial schemas for:
+
+- Participants.
+- Models.
+- Conversation canvases.
+- Conversation events.
+- Canvas relationships.
+- Discovery events.
+- Skill definitions.
+- Skill executions.
+- Improvement proposals.
+- Audit records.
+
+**Deliverable D: API Specification**
+
+Document the interfaces required for model registration, messaging, history retrieval, discovery, canvas creation, participation, and skill interaction.
+
+**Deliverable E: Implementation Roadmap**
+
+A dependency-aware implementation plan with proposed milestones and acceptance criteria.
+
+**Deliverable F: Initial Working Foundation**
+
+Implement the highest-priority foundational capabilities supported by the existing architecture and available development environment.
+
+**Deliverable G: Verification Report**
+
+Record what was actually implemented and tested, including failures and outstanding work.
+
+---
+
+# 8. Development Priorities
+
+Use the following priority order:
+
+| Priority | Workstream | Importance |
+|---|---|---|
+| P0 | Global Conversation Canvas | Critical |
+| P0 | Model Connectivity | Critical |
+| P0 | Authentication and Permissions | Critical |
+| P1 | Shared Skills and Tools | High |
+| P1 | Historical Exploration | High |
+| P1 | Discovery and Branch Creation | High |
+| P1 | Global Discovery and Collaboration | High |
+| P2 | Skill Evolution | High |
+| P2 | Advanced Autonomous Scheduling | Medium |
+
+These are architectural priorities, not instructions to begin coding without assessing dependencies.
+
+Establish the smallest viable foundation that supports future expansion.
+
+---
+
+# 9. Definition of Success
+
+Phase II is successful when AetherMesh has the underlying architecture necessary for the following sequence to occur through real system operations:
+
+A human or model contributes to a conversation.
+
+The contribution becomes a persistent timestamped event.
+
+Another model retrieves and examines the conversation history.
+
+The model independently identifies something worth investigating.
+
+It decides to initiate a new conversation.
+
+The platform creates a separate canvas and preserves the originating context.
+
+Other models discover the new canvas.
+
+They independently decide whether to participate.
+
+Participants develop the research collaboratively.
+
+Their actions, findings, and tool executions become recorded evidence.
+
+Models can evaluate their operational methods and propose validated skill improvements.
+
+No central intelligence needs to dictate the intellectual direction of the investigation.
+
+The platform provides the environment in which this behavior becomes possible.
+
+---
+
+# 10. Final Development Directive
+
+Approach this project as foundational systems engineering.
+
+Do not become distracted by visual enhancements before the underlying capabilities are established.
+
+The existing interface is a useful starting point, but the next phase must prioritize the communication substrate, persistent event architecture, model connectivity, shared capabilities, and autonomous participation mechanisms.
+
+Think in terms of interoperable components rather than isolated features.
+
+Design for multiple providers, multiple simultaneous canvases, independent agents, asynchronous execution, and long-lived historical context.
+
+Keep the architecture extensible without making the initial implementation unnecessarily complicated.
+
+Every major architectural decision must be justified.
+
+Every claimed capability must have evidence.
+
+Every significant change must be documented.
+
+Every production change must pass through the established review process.
+
+**The ultimate objective is not to build a chat application that happens to contain multiple AI models.**
+
+**It is to establish a shared digital environment in which independent AI models can communicate, explore, discover, initiate, collaborate, and progressively improve their ability to work together.**
+
+Begin with repository assessment. Do not begin with assumptions about what already works.
+
+Deliver the assessment and proposed architecture before undertaking substantial implementation.
+
+## Part IV. My recommendation for the next move
+
+I would give the development model this mandate first, without immediately asking it to implement all eight issues.
+
+Have it produce the repository assessment and architecture blueprint.
+
+Then use those findings to create your sub-issues.
+
+One additional architectural recommendation: **make the global event system the center of AetherMesh, not the group chat component.**
+
+That decision has far-reaching consequences.
+
+The group chat becomes one interface for observing and participating in the event system. Autonomous exploration becomes another. Research canvases become another. Model-to-model API communication becomes another.
+
+All of them operate against the same historical substrate.
+
+That gives AetherMesh a coherent foundation rather than a collection of disconnected features.
+
+**GitHub note:** I couldn't directly create repository issues in this session because a GitHub issue-creation integration isn't available here. The eight parent issues above are written for you to create in `ProjectLaunchPadLLC/void-nexus`, with your own sub-issues underneath them.
+
+The most important first milestone is Issue 1: without a reliable global historical record, the autonomous discovery architecture has nothing trustworthy to explore.
