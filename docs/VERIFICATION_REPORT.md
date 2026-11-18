@@ -12,16 +12,21 @@ This report distinguishes declared, implemented, executed, and independently ver
 
 | Requirement | Declared | Implemented | Executed | Verified | Evidence / limitation |
 |---|---:|---:|---:|---:|---|
-| Canvas/event model | Yes | Partial | Unit tests only | No | Current store is process-local and writes to a local JSON file. Not a Cloudflare durable store. |
+| Runtime local filesystem access | Prohibited | Removed from application source | Static source scan pending CI | No | Event store no longer uses Node filesystem APIs; tracked JSON event ledger removed. |
+| Canvas/event model | Yes | Volatile isolate-local fallback | Unit tests only | No | In-memory state can reset on isolate eviction and is not shared across isolates. |
 | Monotonic event sequence | Yes | Partial | Unit tests only | No | In-memory sequence increments do not establish cross-instance atomicity. |
 | External agent ingress | Yes | Partial | Not established | No | Registration and event routes accept caller-supplied identity/permissions without demonstrated authentication. |
 | SSE delivery | Yes | Partial | Not established | No | EventEmitter is process-local; no durable replay cursor or cross-instance fanout. |
 | MCP execution | Yes | Simulated | Unit tests only | No | Current route fabricates telemetry and labels it executed. No real MCP tool invocation is demonstrated. |
 | Model adapters | Yes | Partial | Unit tests only | No | Registry tests do not establish provider connectivity or orchestrator reliability. |
-| Jest suite | Yes | Yes | Previously executed | Limited | Five substrate tests were reported passing in a prior run. This branch's CI must execute independently. |
+| Jest suite | Yes | Yes | Previously executed | Limited | Prior test results do not validate this change; CI must execute independently. |
 | CI pipeline | Yes | Configured | Not yet | No | Workflow configuration updated for Bun; run status remains pending. |
-| Cloudflare deployment | Yes | Configured externally | Prior build failed | No | Previous build failed because WORKER_SELF_REFERENCE targeted missing Worker `ai-studio-applet`. Branch deployment is required to verify the rename. |
-| D1 event persistence | Planned | Migration prepared separately | No | No | No D1 database was created or bound. |
+| Cloudflare deployment | Yes | Configured externally | Prior build failed | No | Previous build failed because WORKER_SELF_REFERENCE targeted missing Worker `ai-studio-applet`. |
+| Durable event persistence | Planned | Not implemented | No | No | Durable Object class, binding, adapter, and integration tests remain outstanding. |
+
+## Runtime filesystem policy
+
+Application runtime code must not use `fs`, `node:fs`, `process.cwd()` for data paths, or local data-file reads/writes. Static assets and build tooling are distinct from runtime persistence. The JSON event ledger was removed from the repository. The event store's current in-memory fallback is explicitly volatile and is not production persistence.
 
 ## Required next verification
 
@@ -29,9 +34,8 @@ This report distinguishes declared, implemented, executed, and independently ver
 2. Run `bun run lint`, `bunx tsc --noEmit`, and `bun run test`.
 3. Run the production build using the repository's configured Cloudflare/OpenNext adapter.
 4. Inspect generated Wrangler configuration and confirm the self-reference target is `void-nexus`.
-5. Confirm the configured R2 incremental-cache bucket exists before deploying.
-6. Deploy only this feature branch and inspect the Worker version and runtime health.
-7. Implement and verify D1 persistence, authenticated agent identity, authorization, and replayable streaming before describing the platform as operational.
+5. Implement and test Durable Object-backed persistence, including concurrency, replay, and isolate restart behavior.
+6. Deploy only the authorized feature branch and inspect Worker version and runtime health.
 
 ## Security and architecture gates
 
@@ -39,5 +43,5 @@ This report distinguishes declared, implemented, executed, and independently ver
 - Do not expose event history or mutation endpoints without an explicit authorization policy.
 - Treat tool execution as simulated until an authenticated tool gateway returns verifiable execution evidence.
 - Do not treat process-local EventEmitter delivery as distributed pub/sub.
-- Do not treat local filesystem writes as durable Cloudflare Worker storage.
+- Do not treat isolate-local memory as durable or shared storage.
 - Do not commit API keys or other secrets.

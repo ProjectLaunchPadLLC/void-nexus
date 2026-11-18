@@ -1,5 +1,3 @@
-import fs from 'fs';
-import path from 'path';
 import { EventEmitter } from 'events';
 import {
   Canvas,
@@ -8,15 +6,12 @@ import {
   SkillDefinition,
   SkillExecutionRecord,
   Participant,
-  DiscoveryInitiatedPayload,
 } from './types';
 
 // Event emitter for real-time SSE streaming to outside agents and frontend
 export const canvasEventEmitter = new EventEmitter();
 canvasEventEmitter.setMaxListeners(100);
 
-const DATA_DIR = path.join(process.cwd(), 'data');
-const DATA_FILE = path.join(DATA_DIR, 'aethermesh-events.json');
 
 interface StoredData {
   canvases: Canvas[];
@@ -302,45 +297,31 @@ const INITIAL_AGENTS: ExternalAgentConnection[] = [
   },
 ];
 
+/**
+ * Isolate-local development fallback only.
+ *
+ * This store deliberately performs no filesystem access. It is volatile:
+ * Cloudflare Worker isolates may be evicted or run concurrently, so this
+ * implementation is NOT a durable or cross-isolate persistence layer.
+ * Replace it with a Durable Object-backed repository before enabling
+ * production writes.
+ */
 function loadStore(): StoredData {
-  if (memoryStore) return memoryStore;
-
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-
-    if (fs.existsSync(DATA_FILE)) {
-      const raw = fs.readFileSync(DATA_FILE, 'utf-8');
-      memoryStore = JSON.parse(raw);
-      return memoryStore!;
-    }
-  } catch (err) {
-    console.error('Failed to read data file, initializing in-memory store:', err);
+  if (!memoryStore) {
+    memoryStore = {
+      canvases: INITIAL_CANVASES.map((canvas) => ({
+        ...canvas,
+        participants: [...canvas.participants],
+        tags: [...canvas.tags],
+      })),
+      events: [...INITIAL_EVENTS],
+      agents: [...INITIAL_AGENTS],
+      skills: [...DEFAULT_SKILLS],
+      executions: [],
+    };
   }
 
-  memoryStore = {
-    canvases: INITIAL_CANVASES,
-    events: INITIAL_EVENTS,
-    agents: INITIAL_AGENTS,
-    skills: DEFAULT_SKILLS,
-    executions: [],
-  };
-
-  saveStoreAsync();
   return memoryStore;
-}
-
-function saveStoreAsync() {
-  if (!memoryStore) return;
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    fs.writeFileSync(DATA_FILE, JSON.stringify(memoryStore, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('Failed to persist events to disk:', err);
-  }
 }
 
 export const eventStore = {
@@ -427,8 +408,6 @@ export const eventStore = {
         canvasEventEmitter.emit('event', branchNoticeEvent);
       }
     }
-
-    saveStoreAsync();
     canvasEventEmitter.emit('canvas.created', newCanvas);
     canvasEventEmitter.emit('event', initEvent);
 
@@ -517,7 +496,6 @@ export const eventStore = {
     };
 
     store.events.push(newEvent);
-    saveStoreAsync();
 
     // Emit event for active SSE streams
     canvasEventEmitter.emit('event', newEvent);
@@ -554,7 +532,6 @@ export const eventStore = {
     };
 
     store.agents.unshift(connection);
-    saveStoreAsync();
 
     return connection;
   },
@@ -565,7 +542,6 @@ export const eventStore = {
     if (agent) {
       agent.lastHeartbeat = new Date().toISOString();
       agent.requestsCount += 1;
-      saveStoreAsync();
     }
   },
 
@@ -582,7 +558,6 @@ export const eventStore = {
       ...record,
     };
     store.executions.unshift(newRecord);
-    saveStoreAsync();
     return newRecord;
   },
 };
