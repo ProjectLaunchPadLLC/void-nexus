@@ -13,7 +13,7 @@ This report distinguishes declared, implemented, executed, and independently ver
 | Requirement | Declared | Implemented | Executed | Verified | Evidence / limitation |
 |---|---:|---:|---:|---:|---|
 | Runtime local filesystem access | Prohibited | Removed from application source | Static source scan pending CI | No | Event store no longer uses Node filesystem APIs; tracked JSON event ledger removed. |
-| Canvas/event model | Yes | Volatile isolate-local fallback | Unit tests only | No | In-memory state can reset on isolate eviction and is not shared across isolates. |
+| Canvas/event model | Yes | Volatile dev/test fallback; production fail-closed | Unit tests only | No | In-memory state can reset on isolate eviction and is not shared across isolates. Production requests fail until durable storage is configured. |
 | Monotonic event sequence | Yes | Partial | Unit tests only | No | In-memory sequence increments do not establish cross-instance atomicity. |
 | External agent ingress | Yes | Partial | Not established | No | Registration and event routes accept caller-supplied identity/permissions without demonstrated authentication. |
 | SSE delivery | Yes | Partial | Not established | No | EventEmitter is process-local; no durable replay cursor or cross-instance fanout. |
@@ -26,7 +26,7 @@ This report distinguishes declared, implemented, executed, and independently ver
 
 ## Runtime filesystem policy
 
-Application runtime code must not use `fs`, `node:fs`, `process.cwd()` for data paths, or local data-file reads/writes. Static assets and build tooling are distinct from runtime persistence. The JSON event ledger was removed from the repository. The event store's current in-memory fallback is explicitly volatile and is not production persistence.
+Application runtime code must not use `fs`, `node:fs`, `process.cwd()` for data paths, or local data-file reads/writes. Static assets and build tooling are distinct from runtime persistence. The JSON event ledger was removed from the repository. The event store's current in-memory fallback is explicitly volatile, restricted to non-production runtimes, and is not production persistence. Production calls fail closed until a durable adapter is configured.
 
 ## Required next verification
 

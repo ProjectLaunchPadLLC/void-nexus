@@ -16,7 +16,7 @@ Application runtime code must not read from or write to the local filesystem. Th
 
 `lib/seedData.ts` and the remaining seed constants are bundled, read-only application data. The public image artifact is a static asset served by the framework; neither is used as a runtime filesystem database.
 
-The current event store is an **isolate-local, volatile development fallback**. It can reset on isolate eviction and is not shared between concurrent isolates. It is not durable persistence and must not be used as evidence of production event storage. The API routes retain their storage facade, but production writes must remain gated until a Durable Object-backed repository is implemented and bound.
+The current event store is an **isolate-local, volatile development/test fallback**. It can reset on isolate eviction and is not shared between concurrent isolates. It is not durable persistence. The store now fails closed when `NODE_ENV=production`, so API calls cannot silently accept writes into volatile memory. The API routes retain their storage facade, but production access remains unavailable until a Durable Object-backed repository is implemented and bound.
 
 ## Durable storage target
 

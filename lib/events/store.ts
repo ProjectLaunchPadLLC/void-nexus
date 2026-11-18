@@ -307,6 +307,12 @@ const INITIAL_AGENTS: ExternalAgentConnection[] = [
  * production writes.
  */
 function loadStore(): StoredData {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'AetherMesh durable storage is not configured. Volatile in-memory storage is disabled in production.'
+    );
+  }
+
   if (!memoryStore) {
     memoryStore = {
       canvases: INITIAL_CANVASES.map((canvas) => ({
