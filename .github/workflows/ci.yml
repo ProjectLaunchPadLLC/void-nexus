@@ -2,39 +2,49 @@ name: AetherMesh CI Verification Pipeline
 
 on:
   push:
-    branches: [main, master, 'feature/*']
+    branches:
+      - main
+      - master
+      - 'feat/**'
+      - 'fix/**'
   pull_request:
-    branches: [main, master]
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aethermesh-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
-    name: Lint, Typecheck, Build, and Test
+    name: Lint, Typecheck, Test, and Build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          node-version: 20
-          cache: 'npm'
+          bun-version: latest
 
       - name: Install Dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Run ESLint
-        run: npm run lint
+        run: bun run lint
 
       - name: Run TypeScript Typecheck
-        run: npx tsc --noEmit
+        run: bunx tsc --noEmit
 
       - name: Run Jest Verification Suite
-        run: npm test
+        run: bun run test
 
       - name: Run Production Next.js Build
-        run: npm run build
-        env:
-      GITHUB_SHA: \${{ github.sha }}
-      GITHUB_REF: \${{ github.ref }}
+        run: bun run build

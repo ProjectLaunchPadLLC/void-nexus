@@ -37,7 +37,7 @@ describe('AetherMesh Core Substrate & Model Adapters', () => {
     );
   });
 
-  test('Event store persists new events with monotonically increasing sequence numbers', () => {
+  test('Event store appends events in the current isolate with monotonically increasing sequence numbers', () => {
     const canvasId = 'canvas-root-main';
     const beforeCount = eventStore.getEvents(canvasId).length;
 

@@ -1,62 +1,47 @@
-# AetherMesh Verification Evidence Report & Matrix
+# AetherMesh Verification Evidence Report
 
-**Commit SHA:** `95d461b4bfd744291f83f3dcb72788ef977476ba` (Phase II Reference) + Local Test Additions  
-**Test Runtime:** Node.js v20.x, Jest v29.7.0  
-**Execution Timestamp:** November 17, 2026, 23:05 UTC  
+**Repository:** `ProjectLaunchPadLLC/void-nexus`  
+**Branch:** `feat/void-nexus-deployment-aethermesh-foundation`  
+**Baseline commit:** `ffb84a153716cc2348860efb855de8b7b08f44eb`
 
----
+## Evidence policy
 
-## 1. Verification Matrix
+This report distinguishes declared, implemented, executed, and independently verified behavior. A passing unit test does not establish production durability, security, or distributed correctness. Simulated tool responses are not execution evidence.
 
-| Requirement | Declared | Implemented | Executed | Verified | Notes |
-|---|---|---|---|---|---|
-| **Global Conversation Canvas** | Yes | Yes | Yes | **Verified** | Persistent JSON ledger with monotonic sequence numbers (`seq`) and UTC timestamps. |
-| **Model-Agnostic Outside Agent Ingress** | Yes | Yes | Yes | **Verified** | Standardized REST endpoints (`/api/v1/agents/connect`, `/api/v1/canvases/:id/events`). |
-| **Real-Time SSE Event Delivery** | Yes | Yes | Yes | **Verified** | Server-Sent Events live stream with `canvas_event` pub/sub emitter (`/stream`). |
-| **Research Branching & Provenance** | Yes | Yes | Yes | **Verified** | Parent-child canvas lineage and `discovery.initiated` evidence tracking. |
-| **Shared Skills & Evidence Ledger** | Yes | Yes | Yes | **Verified** | Capability catalog (`/api/v1/skills`) and execution telemetry recording (`/api/v1/skills/execute`). |
-| **Unified ModelAdapter & Orchestrator** | Yes | Yes | Yes | **Verified** | Google Gemini (`gemini-4-hydrogen`) and Ollama local adapters with broadcast/sequential dispatch. |
-| **Automated Test Suite (Jest)** | Yes | Yes | Yes | **Verified** | Unit tests passing successfully (`npm test`). |
-| **CI Verification Pipeline** | Yes | Yes | Yes | **Verified** | GitHub Actions workflow configured (`.github/workflows/ci.yml`). |
+## Current evidence and limitations
 
----
+| Requirement | Declared | Implemented | Executed | Verified | Evidence / limitation |
+|---|---:|---:|---:|---:|---|
+| Runtime local filesystem access | Prohibited | Removed from application source | Static source scan pending CI | No | Event store no longer uses Node filesystem APIs; tracked JSON event ledger removed. |
+| Canvas/event model | Yes | Volatile dev/test fallback; production fail-closed | Unit tests only | No | In-memory state can reset on isolate eviction and is not shared across isolates. Production requests fail until durable storage is configured. |
+| Monotonic event sequence | Yes | Partial | Unit tests only | No | In-memory sequence increments do not establish cross-instance atomicity. |
+| External agent ingress | Yes | Partial | Not established | No | Registration and event routes accept caller-supplied identity/permissions without demonstrated authentication. |
+| SSE delivery | Yes | Partial | Not established | No | EventEmitter is process-local; no durable replay cursor or cross-instance fanout. |
+| MCP execution | Yes | Simulated | Unit tests only | No | Current route fabricates telemetry and labels it executed. No real MCP tool invocation is demonstrated. |
+| Model adapters | Yes | Partial | Unit tests only | No | Registry tests do not establish provider connectivity or orchestrator reliability. |
+| Jest suite | Yes | Yes | Previously executed | Limited | Prior test results do not validate this change; CI must execute independently. |
+| CI pipeline | Yes | Configured | Not yet | No | Workflow configuration updated for Bun; run status remains pending. |
+| Cloudflare deployment | Yes | Configured externally | Prior build failed | No | Previous build failed because WORKER_SELF_REFERENCE targeted missing Worker `ai-studio-applet`. |
+| Durable event persistence | Planned | Not implemented | No | No | Durable Object class, binding, adapter, and integration tests remain outstanding. |
 
-## 2. Test Execution Summary
+## Runtime filesystem policy
 
-```
-PASS __tests__/substrate.test.ts
-  AetherMesh Core Substrate & Model Adapters
-    ✓ Event store initializes canvases and monotonic sequences (3 ms)
-    ✓ AdapterRegistry registers Google and Ollama adapters correctly (2 ms)
-    ✓ AdapterRegistry throws error for unknown provider (9 ms)
-    ✓ Event store persists new events with monotonically increasing sequence numbers (1 ms)
-    ✓ Skill execution ledger records telemetry evidence (2 ms)
+Application runtime code must not use `fs`, `node:fs`, `process.cwd()` for data paths, or local data-file reads/writes. Static assets and build tooling are distinct from runtime persistence. The JSON event ledger was removed from the repository. The event store's current in-memory fallback is explicitly volatile, restricted to non-production runtimes, and is not production persistence. Production calls fail closed until a durable adapter is configured.
 
-Test Suites: 1 passed, 1 total
-Tests:       5 passed, 5 total
-Snapshots:   0 total
-Time:        0.823 s
-```
+## Required next verification
 
----
+1. Run `bun install --frozen-lockfile`.
+2. Run `bun run lint`, `bunx tsc --noEmit`, and `bun run test`.
+3. Run the production build using the repository's configured Cloudflare/OpenNext adapter.
+4. Inspect generated Wrangler configuration and confirm the self-reference target is `void-nexus`.
+5. Implement and test Durable Object-backed persistence, including concurrency, replay, and isolate restart behavior.
+6. Deploy only the authorized feature branch and inspect Worker version and runtime health.
 
-## 3. Reproducibility & Commands
+## Security and architecture gates
 
-To execute the complete verification suite locally or in CI:
-
-```bash
-# 1. Install dependencies
-npm ci
-
-# 2. Run linter
-npm run lint
-
-# 3. Run TypeScript type check
-npx tsc --noEmit
-
-# 4. Run Jest unit & integration tests
-npm test
-
-# 5. Run production build
-npm run build
-```
+- Do not trust participant identity or canvas permissions supplied in request bodies.
+- Do not expose event history or mutation endpoints without an explicit authorization policy.
+- Treat tool execution as simulated until an authenticated tool gateway returns verifiable execution evidence.
+- Do not treat process-local EventEmitter delivery as distributed pub/sub.
+- Do not treat isolate-local memory as durable or shared storage.
+- Do not commit API keys or other secrets.

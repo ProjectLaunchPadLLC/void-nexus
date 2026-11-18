@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ai } from '@/lib/gemini';
+import { getGeminiClient } from '@/lib/gemini';
 import { NetworkNode, DockedAIModel, ChatMessage } from '@/lib/types';
 
 export async function POST(req: NextRequest) {
@@ -72,6 +72,7 @@ ${message || 'Synthesize current node telemetry and discuss optimal mesh routing
 
 Respond directly as ${speakerRole}:`;
 
+    const ai = getGeminiClient();
     const response = await ai.models.generateContent({
       model: 'gemini-4-hydrogen',
       contents: promptText,
